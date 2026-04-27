@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>∞ PLASMA WEAVE</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mode-color: #00ffcc;
+  --mode-glow: rgba(0,255,204,0.4);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; overflow:hidden; background:#000; }
+
+#container { position:relative; width:100vw; height:100vh; }
+
+#video {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  transform:scaleX(-1);
+  opacity:0.6;
+  filter:saturate(0.4) brightness(0.7);
+  transition: filter 0.5s;
+}
+#canvas {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  transform:scaleX(-1);
+}
+
+/* ── HUD ──────────────────────────────────────────── */
+#hud {
+  position:absolute; inset:0;
+  pointer-events:none;
+  z-index:20;
+  font-family:'Space Mono', monospace;
+}
+#corner-tl {
+  position:absolute; top:20px; left:24px;
+  display:flex; flex-direction:column; gap:4px;
+}
+#logo {
+  font-size:18px; font-weight:700; letter-spacing:0.12em;
+  color:#fff;
+  text-shadow: 0 0 20px var(--mode-color), 0 0 40px var(--mode-color);
+  transition: text-shadow 0.3s;
+}
+#sub {
+  font-size:9px; letter-spacing:0.28em; color:rgba(255,255,255,0.35);
+  text-transform:uppercase;
+}
+#tension-bar-wrap {
+  position:absolute; bottom:28px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  min-width:260px;
+}
+#tension-label {
+  font-size:8px; letter-spacing:0.3em; color:rgba(255,255,255,0.3);
+  text-transform:uppercase;
+}
+#tension-bar-outer {
+  width:260px; height:3px; background:rgba(255,255,255,0.08);
+  border-radius:2px; overflow:hidden;
+}
+#tension-bar-inner {
+  height:100%; width:0%; background:var(--mode-color);
+  box-shadow: 0 0 8px var(--mode-color);
+  transition: background 0.2s, box-shadow 0.2s;
+  border-radius:2px;
+}
+#snap-text {
+  font-size:9px; letter-spacing:0.3em; color:rgba(255,255,255,0);
+  text-transform:uppercase;
+  transition:color 0.1s;
+}
+
+/* mode switcher */
+#modes {
+  position:absolute; top:20px; right:24px;
+  display:flex; flex-direction:column; gap:8px;
+  align-items:flex-end;
+  pointer-events:all;
+}
+.mode-btn {
+  font-family:'Space Mono',monospace;
+  font-size:9px; letter-spacing:0.2em; text-transform:uppercase;
+  padding:6px 12px;
+  border:0.5px solid rgba(255,255,255,0.2);
+  background:rgba(0,0,0,0.5);
+  color:rgba(255,255,255,0.4);
+  cursor:pointer;
+  border-radius:2px;
+  transition:all 0.2s;
+}
+.mode-btn:hover { color:#fff; border-color:rgba(255,255,255,0.5); }
+.mode-btn.active {
+  color:var(--mode-color);
+  border-color:var(--mode-color);
+  box-shadow:0 0 12px var(--mode-glow);
+}
+
+/* snap flash */
+#flash {
+  position:absolute; inset:0; z-index:15;
+  pointer-events:none; opacity:0;
+}
+
+/* loading */
+#loading {
+  position:absolute; inset:0; z-index:100;
+  background:#000; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:20px;
+  transition:opacity 0.8s;
+}
+#loading-ring {
+  width:48px; height:48px;
+  border:1px solid rgba(255,255,255,0.1);
+  border-top:1px solid #fff;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+#loading-text { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.3em; color:rgba(255,255,255,0.3); }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* hand count */
+#hand-count {
+  position:absolute; bottom:28px; right:24px;
+  font-family:'Space Mono',monospace; font-size:9px;
+  letter-spacing:0.2em; color:rgba(255,255,255,0.2);
+  text-transform:uppercase;
+}
+</style>
+</head>
+<body>
+<div id="container">
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas"></canvas>
+  <div id="flash"></div>
+
+  <div id="hud">
+    <div id="corner-tl">
+      <div id="logo">PLASMA WEAVE</div>
+      <div id="sub">Hand Resonance System</div>
+    </div>
+
+    <div id="modes">
+      <button class="mode-btn active" data-mode="plasma">Plasma</button>
+      <button class="mode-btn" data-mode="galaxy">Galaxy</button>
+      <button class="mode-btn" data-mode="neon">Neon Web</button>
+      <button class="mode-btn" data-mode="ink">Ink Brush</button>
+    </div>
+
+    <div id="tension-bar-wrap">
+      <div id="snap-text">— SNAP —</div>
+      <div id="tension-bar-outer"><div id="tension-bar-inner"></div></div>
+      <div id="tension-label">String Tension</div>
+    </div>
+
+    <div id="hand-count" id="hand-count">⬡ awaiting hands</div>
+  </div>
+
+  <div id="loading">
+    <div id="loading-ring"></div>
+    <div id="loading-text">Initialising hand model…</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script>
+// ── Canvas / state ────────────────────────────────────────────
+const video   = document.getElementById('video');
+const canvas  = document.getElementById('canvas');
+const ctx     = canvas.getContext('2d');
+const flashEl = document.getElementById('flash');
+const tensionBar = document.getElementById('tension-bar-inner');
+const snapText   = document.getElementById('snap-text');
+const handCount  = document.getElementById('hand-count');
+const logo       = document.getElementById('logo');
+
+let W, H;
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ── Modes ─────────────────────────────────────────────────────
+const MODES = {
+  plasma: { color:'#00ffcc', glow:'rgba(0,255,204,0.4)', label:'PLASMA WEAVE' },
+  galaxy: { color:'#c084fc', glow:'rgba(192,132,252,0.4)', label:'GALAXY WEB' },
+  neon:   { color:'#f97316', glow:'rgba(249,115,22,0.4)', label:'NEON GRID' },
+  ink:    { color:'#e2e8f0', glow:'rgba(226,232,240,0.3)', label:'INK BRUSH' },
+};
+let currentMode = 'plasma';
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentMode = btn.dataset.mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const m = MODES[currentMode];
+    document.documentElement.style.setProperty('--mode-color', m.color);
+    document.documentElement.style.setProperty('--mode-glow', m.glow);
+    logo.textContent = m.label;
+    snapCooldown = 0; snapped = false;
+  });
+});
+
+// ── Physics / snap state ──────────────────────────────────────
+const SNAP_DIST = 0.58;
+let snapped = false, snapCooldown = 0;
+let particles = [], trails = [], orbs = [];
+let frame = 0;
+let lastHandData = null;
+
+// ── Noise helper (simple 2D value noise) ─────────────────────
+function noise(x, y, t) {
+  const s = Math.sin(x * 12.9898 + y * 78.233 + t * 4.1) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+// ── Color palettes per mode ───────────────────────────────────
+function getModeColors(t) {
+  // t = tension 0..1
+  switch(currentMode) {
+    case 'plasma':
+      return lerpPalette(t, [
+        [0,255,180],[0,220,255],[120,80,255],[255,60,180],[255,40,40]
+      ]);
+    case 'galaxy':
+      return lerpPalette(t, [
+        [150,80,255],[200,120,255],[255,160,220],[255,200,100],[255,255,255]
+      ]);
+    case 'neon':
+      return lerpPalette(t, [
+        [0,255,100],[100,255,0],[255,230,0],[255,120,0],[255,40,40]
+      ]);
+    case 'ink':
+      const v = Math.floor(80 + t*175);
+      return [v,v,v+20];
+  }
+}
+
+function lerpPalette(t, stops) {
+  const idx = Math.min(Math.floor(t*(stops.length-1)), stops.length-2);
+  const f   = t*(stops.length-1) - idx;
+  const a   = stops[idx], b = stops[idx+1];
+  return [
+    Math.round(a[0]+(b[0]-a[0])*f),
+    Math.round(a[1]+(b[1]-a[1])*f),
+    Math.round(a[2]+(b[2]-a[2])*f),
+  ];
+}
+
+function rgb(c, a=1) { return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+// ── Trail system ──────────────────────────────────────────────
+function addTrail(x, y, color) {
+  trails.push({ x, y, color, life:1, decay:0.04+Math.random()*0.02, size:3+Math.random()*3 });
+}
+
+// ── Floating orbs (galaxy mode) ───────────────────────────────
+function initOrbs() {
+  orbs = [];
+  for(let i=0;i<30;i++) {
+    orbs.push({
+      x:Math.random()*W, y:Math.random()*H,
+      vx:(Math.random()-0.5)*0.4, vy:(Math.random()-0.5)*0.4,
+      size:1+Math.random()*3, life:Math.random(),
+      speed:0.005+Math.random()*0.01
+    });
+  }
+}
+initOrbs();
+
+function drawOrbs(tension) {
+  if(currentMode !== 'galaxy') return;
+  for(const o of orbs) {
+    o.x += o.vx; o.y += o.vy;
+    o.life += o.speed;
+    if(o.x<0||o.x>W) o.vx*=-1;
+    if(o.y<0||o.y>H) o.vy*=-1;
+    const a = Math.sin(o.life)*0.5+0.3;
+    const c = getModeColors(tension*0.5);
+    ctx.beginPath();
+    ctx.arc(o.x,o.y,o.size,0,Math.PI*2);
+    ctx.fillStyle = rgb(c,a*0.6);
+    ctx.shadowBlur=8; ctx.shadowColor=rgb(c,0.5);
+    ctx.fill(); ctx.shadowBlur=0;
+  }
+}
+
+// ── Particle burst ────────────────────────────────────────────
+function burst(x, y, color, count=25) {
+  for(let i=0;i<count;i++){
+    const ang = Math.random()*Math.PI*2;
+    const spd = 1.5 + Math.random()*6;
+    particles.push({
+      x, y,
+      vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd,
+      life:1, decay:0.018+Math.random()*0.025,
+      size:2+Math.random()*5,
+      color:[...color],
+      type:Math.random()<0.3?'ring':'dot',
+    });
+  }
+}
+
+function updateDrawParticles() {
+  for(const p of particles) {
+    p.x+=p.vx; p.y+=p.vy;
+    p.vy+=0.12; p.vx*=0.97;
+    p.life-=p.decay;
+    if(p.life<=0) continue;
+    ctx.beginPath();
+    if(p.type==='ring') {
+      ctx.arc(p.x,p.y,p.size*p.life*2,0,Math.PI*2);
+      ctx.strokeStyle=rgb(p.color,p.life*0.7);
+      ctx.lineWidth=0.8;
+      ctx.shadowBlur=6; ctx.shadowColor=rgb(p.color,0.6);
+      ctx.stroke();
+    } else {
+      ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+      ctx.fillStyle=rgb(p.color,p.life);
+      ctx.shadowBlur=10; ctx.shadowColor=rgb(p.color,0.8);
+      ctx.fill();
+    }
+    ctx.shadowBlur=0;
+  }
+  particles=particles.filter(p=>p.life>0);
+
+  for(const t of trails) {
+    t.life-=t.decay;
+    if(t.life<=0) continue;
+    ctx.beginPath();
+    ctx.arc(t.x,t.y,t.size*t.life,0,Math.PI*2);
+    ctx.fillStyle=rgb(t.color,t.life*0.4);
+    ctx.fill();
+  }
+  trails=trails.filter(t=>t.life>0);
+}
+
+// ── Plasma string (wiggly, alive) ─────────────────────────────
+function drawPlasmaString(x1,y1,x2,y2,tension,idx) {
+  const color = getModeColors(tension);
+  const segments = 24;
+  const dx=x2-x1, dy=y2-y1;
+  const len=Math.hypot(dx,dy);
+  const t=frame*0.04+idx*0.7;
+  const amp=currentMode==='ink'?0:(8+tension*18)*(1-tension*0.3);
+
+  // glow layer
+  ctx.beginPath();
+  for(let s=0;s<=segments;s++){
+    const f=s/segments;
+    const px=x1+dx*f;
+    const py=y1+dy*f;
+    const wobble=Math.sin(f*Math.PI*3+t)* amp *(1-Math.abs(f-0.5)*2);
+    const nx=-dy/len, ny=dx/len;
+    const wx=px+nx*wobble, wy=py+ny*wobble;
+    s===0?ctx.moveTo(wx,wy):ctx.lineTo(wx,wy);
+  }
+  ctx.strokeStyle=rgb(color,0.12);
+  ctx.lineWidth=currentMode==='ink'?8+tension*12:7+tension*8;
+  ctx.lineCap='round';
+  ctx.shadowBlur=0;
+  ctx.stroke();
+
+  // core
+  ctx.beginPath();
+  for(let s=0;s<=segments;s++){
+    const f=s/segments;
+    const px=x1+dx*f, py=y1+dy*f;
+    const wobble=Math.sin(f*Math.PI*3+t)*amp*(1-Math.abs(f-0.5)*2);
+    const nx=-dy/len, ny=dx/len;
+    s===0?ctx.moveTo(px+nx*wobble,py+ny*wobble):ctx.lineTo(px+nx*wobble,py+ny*wobble);
+  }
+
+  if(currentMode==='ink') {
+    // ink brush: textured stroke
+    ctx.strokeStyle=rgb(color, 0.55+tension*0.3);
+    ctx.lineWidth=3+tension*4;
+    ctx.shadowBlur=0;
+  } else {
+    ctx.strokeStyle=rgb(color,0.75+tension*0.2);
+    ctx.lineWidth=1+tension*1.5;
+    ctx.shadowBlur=12+tension*20;
+    ctx.shadowColor=rgb(color,0.9);
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // neon grid: draw cross-hatch midpoints
+  if(currentMode==='neon' && idx%3===0) {
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    ctx.beginPath();
+    ctx.arc(mx,my,2+tension*2,0,Math.PI*2);
+    ctx.fillStyle=rgb(color,0.6);
+    ctx.shadowBlur=8; ctx.shadowColor=rgb(color,0.8);
+    ctx.fill(); ctx.shadowBlur=0;
+  }
+}
+
+// ── Glowing joint dot ─────────────────────────────────────────
+function drawJoint(x, y, tension, isTip=false) {
+  const color = getModeColors(tension);
+  const r = isTip ? 5+tension*4 : 3+tension*2;
+
+  if(currentMode==='ink') {
+    ctx.beginPath();
+    ctx.arc(x,y,r*0.7,0,Math.PI*2);
+    ctx.fillStyle=rgb(color,0.9);
+    ctx.fill();
+    return;
+  }
+
+  // halo
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*4);
+  g.addColorStop(0, rgb(color,0.4));
+  g.addColorStop(1, rgb(color,0));
+  ctx.beginPath(); ctx.arc(x,y,r*4,0,Math.PI*2);
+  ctx.fillStyle=g; ctx.fill();
+
+  // core
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=rgb(color,1);
+  ctx.shadowBlur=14+tension*16;
+  ctx.shadowColor=rgb(color,1);
+  ctx.fill(); ctx.shadowBlur=0;
+
+  // galaxy: sparkle halo
+  if(currentMode==='galaxy' && isTip) {
+    for(let i=0;i<4;i++){
+      const ang=frame*0.05+i*(Math.PI/2);
+      const sr=r*2.5;
+      ctx.beginPath();
+      ctx.arc(x+Math.cos(ang)*sr, y+Math.sin(ang)*sr, 1.2,0,Math.PI*2);
+      ctx.fillStyle=rgb(color,0.5);
+      ctx.fill();
+    }
+  }
+}
+
+// ── Lightning bolt effect (snap moment) ──────────────────────
+function drawLightning(x1,y1,x2,y2,color) {
+  const steps=8;
+  const pts=[{x:x1,y:y1}];
+  for(let i=1;i<steps;i++){
+    const f=i/steps;
+    pts.push({
+      x:x1+(x2-x1)*f + (Math.random()-0.5)*80,
+      y:y1+(y2-y1)*f + (Math.random()-0.5)*80,
+    });
+  }
+  pts.push({x:x2,y:y2});
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
+  ctx.strokeStyle=rgb(color,0.9);
+  ctx.lineWidth=2; ctx.shadowBlur=20; ctx.shadowColor=rgb(color,1);
+  ctx.stroke();
+  ctx.shadowBlur=0;
+}
+
+// ── Background atmosphere ─────────────────────────────────────
+function drawAtmosphere(tension) {
+  if(tension < 0.1) return;
+  if(currentMode==='ink') return;
+  const color=getModeColors(tension);
+  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.7);
+  g.addColorStop(0,rgb(color,0));
+  g.addColorStop(0.6,rgb(color,0));
+  g.addColorStop(1,rgb(color,tension*0.06));
+  ctx.fillStyle=g;
+  ctx.fillRect(0,0,W,H);
+}
+
+// ── Main render ───────────────────────────────────────────────
+function render(hands) {
+  frame++;
+
+  // fade trail
+  ctx.fillStyle='rgba(0,0,0,0.75)';
+  ctx.fillRect(0,0,W,H);
+
+  updateDrawParticles();
+
+  if(!hands || hands.length<2) {
+    drawOrbs(0);
+    return;
+  }
+
+  const lm = hand => hand.map(p=>({ x:p.x*W, y:p.y*H }));
+  const h0=lm(hands[0]), h1=lm(hands[1]);
+
+  const cx0=h0.reduce((s,p)=>s+p.x,0)/h0.length;
+  const cy0=h0.reduce((s,p)=>s+p.y,0)/h0.length;
+  const cx1=h1.reduce((s,p)=>s+p.x,0)/h1.length;
+  const cy1=h1.reduce((s,p)=>s+p.y,0)/h1.length;
+
+  const dist=Math.hypot(cx1-cx0,cy1-cy0)/W;
+  const tension=Math.min(dist/SNAP_DIST,1);
+
+  // atmosphere vignette
+  drawAtmosphere(tension);
+  drawOrbs(tension);
+
+  // ── Snap detection ──────────────────────────────────────────
+  if(dist>SNAP_DIST && !snapped && snapCooldown===0) {
+    snapped=true;
+    snapCooldown=90;
+    const col=getModeColors(1);
+
+    // screen flash
+    flashEl.style.background=`radial-gradient(ellipse at center, ${rgb(col,0.5)}, transparent 65%)`;
+    flashEl.style.transition='opacity 0s';
+    flashEl.style.opacity='1';
+    setTimeout(()=>{ flashEl.style.transition='opacity 0.5s'; flashEl.style.opacity='0'; },50);
+
+    // lightning bolts
+    for(let i=0;i<5;i++) {
+      setTimeout(()=>drawLightning(cx0,cy0,cx1,cy1,getModeColors(1)),i*30);
+    }
+
+    // particle eruptions along midline
+    for(let s=0;s<=10;s++){
+      const bx=cx0+(cx1-cx0)*(s/10);
+      const by=cy0+(cy1-cy0)*(s/10);
+      setTimeout(()=>burst(bx,by,getModeColors(0.8+s*0.02),20),s*25);
+    }
+
+    snapText.style.color=rgb(getModeColors(1),0.9);
+    setTimeout(()=>{ snapText.style.color='rgba(255,255,255,0)'; },800);
+  }
+  if(dist<SNAP_DIST*0.65){ snapped=false; }
+  snapCooldown=Math.max(0,snapCooldown-1);
+
+  // ── Draw strings ────────────────────────────────────────────
+  if(!snapped) {
+    const count = currentMode==='neon'?28 : currentMode==='ink'?8 : 20;
+    for(let i=0;i<count;i++){
+      const a=i%21, b=(i+Math.floor(i/3))%21;
+      drawPlasmaString(h0[a].x,h0[a].y, h1[b].x,h1[b].y, tension, i);
+    }
+    // galaxy: extra gossamer threads wrist-to-wrist
+    if(currentMode==='galaxy') {
+      for(let i=0;i<5;i++){
+        drawPlasmaString(h0[0].x,h0[0].y, h1[0].x,h1[0].y, tension*0.5, i+100);
+      }
+    }
+  }
+
+  // ── Draw joints ─────────────────────────────────────────────
+  const TIPS=[4,8,12,16,20];
+  [...h0,...h1].forEach((pt,i)=>{
+    const isTip=TIPS.includes(i%21);
+    drawJoint(pt.x,pt.y,tension,isTip);
+    // add trails at fingertips
+    if(isTip && tension>0.3 && frame%3===0) {
+      addTrail(pt.x,pt.y,getModeColors(tension));
+    }
+  });
+
+  // ── UI feedback ─────────────────────────────────────────────
+  tensionBar.style.width=`${tension*100}%`;
+  const bc=getModeColors(tension);
+  tensionBar.style.background=rgb(bc);
+  tensionBar.style.boxShadow=`0 0 10px ${rgb(bc,0.8)}`;
+  handCount.textContent=`⬡ ${hands.length} hand${hands.length!==1?'s':''} · ${Math.round(tension*100)}% tension`;
+}
+
+// ── MediaPipe setup ───────────────────────────────────────────
+const handsModel = new Hands({
+  locateFile: f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`
+});
+handsModel.setOptions({
+  maxNumHands:2,
+  modelComplexity:1,
+  minDetectionConfidence:0.7,
+  minTrackingConfidence:0.6,
+});
+handsModel.onResults(r=>{
+  lastHandData=r.multiHandLandmarks;
+});
+
+const camera = new Camera(video, {
+  onFrame: async ()=> {
+    await handsModel.send({image:video});
+    render(lastHandData);
+  },
+  width:1280, height:720,
+});
+
+camera.start().then(()=>{
+  const ld=document.getElementById('loading');
+  ld.style.opacity='0';
+  setTimeout(()=>ld.style.display='none',800);
+}).catch(e=>{
+  document.getElementById('loading-text').textContent='Camera access denied';
+});
+</script>
+</body>
+</html>
