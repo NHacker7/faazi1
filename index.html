@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SheShield</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+<body>
+
+<div id="app" class="mobile-app-container">
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen" class="screen active">
+        <div class="splash-content">
+            <div class="logo-container">
+                <i class="fa-solid fa-shield-heart splash-logo"></i>
+                <h1>SheShield</h1>
+            </div>
+            <p class="tagline">Your Safety, Our Priority</p>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- ONBOARDING SCREENS -->
+    <div id="onboarding-screen" class="screen">
+        <div class="onboarding-slider" id="onboarding-slider">
+            <div class="onboarding-page" id="onboarding-1">
+                <div class="onboarding-illustration">
+                    <i class="fa-solid fa-bell onboarding-icon"></i>
+                </div>
+                <h2>SOS Emergency Protection</h2>
+                <p>Instant alerts to your trusted contacts with just one tap.</p>
+            </div>
+            <div class="onboarding-page" id="onboarding-2">
+                <div class="onboarding-illustration">
+                    <i class="fa-solid fa-map-location-dot onboarding-icon"></i>
+                </div>
+                <h2>Live Location Tracking</h2>
+                <p>Share your real-time location with loved ones when you feel unsafe.</p>
+            </div>
+            <div class="onboarding-page" id="onboarding-3">
+                <div class="onboarding-illustration">
+                    <i class="fa-solid fa-user-group onboarding-icon"></i>
+                </div>
+                <h2>Emergency Contacts Alerts</h2>
+                <p>Stay connected and protected by those who care about you most.</p>
+            </div>
+        </div>
+        <div class="onboarding-controls">
+            <div class="dots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <div class="onboarding-buttons">
+                <button id="btn-skip" class="btn-text">Skip</button>
+                <button id="btn-next" class="btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Log in to stay protected</p>
+            </div>
+            <div class="glass-card auth-card">
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width mt-4">Login</button>
+                </form>
+                <div class="social-login">
+                    <p>Or continue with</p>
+                    <div class="social-buttons">
+                        <button class="btn-social"><i class="fa-brands fa-google"></i></button>
+                        <button class="btn-social"><i class="fa-brands fa-apple"></i></button>
+                    </div>
+                </div>
+                <p class="auth-footer">Don't have an account? <span class="link-text" id="link-register">Sign Up</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGISTER SCREEN -->
+    <div id="register-screen" class="screen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Join SheShield today</p>
+            </div>
+            <div class="glass-card auth-card">
+                <form id="register-form">
+                    <div class="input-group">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" placeholder="Phone Number" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" placeholder="Email" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" placeholder="Password" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="password" placeholder="Confirm Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width mt-4">Create Account</button>
+                </form>
+                <p class="auth-footer">Already have an account? <span class="link-text" id="link-login">Login</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOME DASHBOARD SCREEN -->
+    <div id="home-screen" class="screen has-nav">
+        <div class="home-header">
+            <div class="greeting">
+                <h2>Hello, Sarah</h2>
+                <p>Stay safe today!</p>
+            </div>
+            <div class="profile-pic">
+                <i class="fa-regular fa-user"></i>
+            </div>
+        </div>
+
+        <div class="glass-card emergency-status">
+            <div class="status-indicator safe"></div>
+            <p>You are currently sharing location with 3 contacts</p>
+        </div>
+
+        <div class="sos-container">
+            <button id="main-sos-btn" class="sos-btn">
+                <div class="sos-ripple"></div>
+                <span class="sos-text">SOS</span>
+            </button>
+            <p class="sos-hint">Tap for emergency</p>
+        </div>
+
+        <div class="quick-actions">
+            <div class="action-card" data-target="location-screen">
+                <div class="action-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+                <p>Live Location</p>
+            </div>
+            <div class="action-card" data-target="contacts-screen">
+                <div class="action-icon"><i class="fa-solid fa-address-book"></i></div>
+                <p>Emergency Contacts</p>
+            </div>
+            <div class="action-card">
+                <div class="action-icon"><i class="fa-solid fa-hospital"></i></div>
+                <p>Nearby Help</p>
+            </div>
+            <div class="action-card">
+                <div class="action-icon"><i class="fa-solid fa-phone-volume"></i></div>
+                <p>Fake Call</p>
+            </div>
+        </div>
+
+        <div class="section-title">Safety Tips</div>
+        <div class="tips-carousel glass-card">
+            <div class="tip-content">
+                <i class="fa-solid fa-lightbulb"></i>
+                <p>Always trust your instincts. If a situation feels wrong, leave immediately.</p>
+            </div>
+        </div>
+
+        <div class="section-title">Recent Alerts</div>
+        <div class="recent-alerts">
+            <div class="alert-item glass-card">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="alert-info">
+                    <h4>Test SOS Sent</h4>
+                    <p>Yesterday, 4:30 PM</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMERGENCY CONTACTS SCREEN -->
+    <div id="contacts-screen" class="screen has-nav">
+        <div class="screen-header">
+            <h2>Emergency Contacts</h2>
+        </div>
+        <div class="glass-card add-contact-form">
+            <h3>Add New Contact</h3>
+            <div class="input-group">
+                <input type="text" placeholder="Name">
+            </div>
+            <div class="input-group">
+                <input type="tel" placeholder="Phone Number">
+            </div>
+            <button class="btn-primary mt-2">Add Contact</button>
+        </div>
+        <div class="contact-list">
+            <div class="glass-card contact-card">
+                <div class="contact-info">
+                    <div class="contact-avatar">M</div>
+                    <div>
+                        <h4>Mom</h4>
+                        <p>+1 234 567 8900</p>
+                    </div>
+                </div>
+                <div class="contact-actions">
+                    <button class="btn-icon call-btn"><i class="fa-solid fa-phone"></i></button>
+                    <button class="btn-icon delete-btn"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+            <div class="glass-card contact-card">
+                <div class="contact-info">
+                    <div class="contact-avatar">D</div>
+                    <div>
+                        <h4>Dad</h4>
+                        <p>+1 234 567 8901</p>
+                    </div>
+                </div>
+                <div class="contact-actions">
+                    <button class="btn-icon call-btn"><i class="fa-solid fa-phone"></i></button>
+                    <button class="btn-icon delete-btn"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIVE LOCATION SCREEN -->
+    <div id="location-screen" class="screen has-nav">
+        <div class="screen-header">
+            <h2>Live Location</h2>
+        </div>
+        <div class="map-container">
+            <!-- Simulated map background -->
+            <div class="map-placeholder">
+                <div class="current-location-pin">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div class="pulse"></div>
+                </div>
+                <div class="map-poi police" style="top: 20%; left: 30%;">
+                    <i class="fa-solid fa-building-shield"></i>
+                </div>
+                <div class="map-poi hospital" style="top: 60%; left: 70%;">
+                    <i class="fa-solid fa-truck-medical"></i>
+                </div>
+            </div>
+        </div>
+        <div class="map-floating-actions">
+            <button class="btn-fab"><i class="fa-solid fa-location-crosshairs"></i></button>
+            <button class="btn-fab"><i class="fa-solid fa-share-nodes"></i></button>
+        </div>
+        <div class="glass-card map-info-card">
+            <h3>Sharing Location</h3>
+            <p>Your location is visible to 3 contacts</p>
+            <button class="btn-outline stop-sharing-btn">Stop Sharing</button>
+        </div>
+    </div>
+
+    <!-- SOS ACTIVATED SCREEN -->
+    <div id="sos-activated-screen" class="screen">
+        <div class="sos-active-container">
+            <div class="emergency-siren-glow"></div>
+            <div class="animated-pulse-effect">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2>SOS ACTIVATED</h2>
+            <h3 class="success-msg">Alert Sent Successfully</h3>
+
+            <div class="glass-card coordinates-card">
+                <p><strong>Lat:</strong> 40.7128° N</p>
+                <p><strong>Lng:</strong> 74.0060° W</p>
+                <p class="live-status"><span class="dot-live"></span> Live Tracking Active</p>
+            </div>
+
+            <div class="contacts-notified glass-card">
+                <i class="fa-solid fa-check-circle"></i>
+                <p>Emergency contacts have been notified</p>
+            </div>
+
+            <button id="btn-cancel-sos" class="btn-outline cancel-sos">Cancel Emergency</button>
+        </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="settings-screen" class="screen has-nav">
+        <div class="screen-header">
+            <h2>Settings</h2>
+        </div>
+        <div class="settings-list">
+            <div class="glass-card settings-item">
+                <div class="settings-info">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Dark Mode</span>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+            <div class="glass-card settings-item">
+                <div class="settings-info">
+                    <i class="fa-solid fa-user"></i>
+                    <span>Profile Settings</span>
+                </div>
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+            <div class="glass-card settings-item">
+                <div class="settings-info">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>Notifications</span>
+                </div>
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+            <div class="glass-card settings-item">
+                <div class="settings-info">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Privacy Settings</span>
+                </div>
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+            <button id="btn-logout" class="btn-primary full-width mt-4 logout-btn">Logout</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-target="home-screen">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" data-target="contacts-screen">
+            <i class="fa-solid fa-address-book"></i>
+            <span>Contacts</span>
+        </div>
+        <div class="nav-item nav-sos" data-target="home-screen">
+            <div class="nav-sos-btn">
+                <i class="fa-solid fa-shield-heart"></i>
+            </div>
+        </div>
+        <div class="nav-item" data-target="location-screen">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Location</span>
+        </div>
+        <div class="nav-item" data-target="settings-screen">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </div>
+    </nav>
+
+</div>
+
+<script src="src/js/app.js"></script>
+</body>
+</html>
